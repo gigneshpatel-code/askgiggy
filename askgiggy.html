@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASKGIGGY — Cor Blimey, Your Butler's 'ere!</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #0E0B1A;
+  --ink-mid:    #1A1530;
+  --ink-light:  #251E42;
+  --ink-pale:   #302858;
+  --gold:       #F5C842;
+  --gold-deep:  #D4A820;
+  --gold-glow:  rgba(245,200,66,0.1);
+  --gold-pale:  rgba(245,200,66,0.06);
+  --teal:       #00C9A7;
+  --teal-dim:   rgba(0,201,167,0.12);
+  --red:        #FF4757;
+  --red-dim:    rgba(255,71,87,0.12);
+  --white:      #FFFFFF;
+  --cream:      #FFF8ED;
+  --muted:      #7B7499;
+  --light:      #A89EC0;
+  --bubble:     #1E1838;
+  --bubble-b:   #2E2555;
+  --chat-bg:    #100D1E;
+  --panel-bg:   #0C0A18;
+  --input-bg:   #18133A;
+  --success:    #2ECC71;
+  --warn:       #F5C842;
+  --danger:     #FF4757;
+  --tomato:     #FF4757;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--chat-bg);color:var(--white);
+  height:100vh;overflow:hidden;display:flex;
+}
+
+/* ── LOADER ── */
+.loader{
+  position:fixed;inset:0;background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;gap:16px;transition:opacity 0.5s;
+}
+.loader.out{opacity:0;pointer-events:none}
+.loader-mascot{animation:lbounce 0.9s ease-in-out infinite alternate}
+@keyframes lbounce{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.loader-title{
+  font-size:52px;font-weight:900;letter-spacing:-2px;
+  display:flex;align-items:baseline;gap:0;
+}
+.loader-title .ask{color:rgba(255,255,255,0.2)}
+.loader-title .giggy{color:var(--gold)}
+.loader-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.loader-dots{display:flex;gap:7px}
+.ldot{
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+  opacity:0.25;animation:ldp 1.3s ease infinite;
+}
+.ldot:nth-child(2){animation-delay:.2s}.ldot:nth-child(3){animation-delay:.4s}
+@keyframes ldp{0%,60%,100%{opacity:0.2;transform:scale(1)}30%{opacity:1;transform:scale(1.4)}}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:238px;flex-shrink:0;background:var(--panel-bg);
+  border-right:1px solid rgba(245,200,66,0.1);
+  display:flex;flex-direction:column;
+}
+.sb-logo{
+  padding:20px 16px 14px;
+  border-bottom:1px solid rgba(245,200,66,0.08);
+  display:flex;align-items:center;gap:11px;
+}
+.sb-logo-badge{
+  width:40px;height:40px;border-radius:12px;
+  background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.sb-name{font-size:20px;font-weight:900;letter-spacing:-0.5px}
+.sb-name .ask{color:rgba(255,255,255,0.25)}
+.sb-name .giggy{color:var(--gold)}
+.sb-tagline{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:1px}
+
+.sb-nav{padding:8px 0;flex:1}
+.sb-grp{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.2);padding:10px 16px 4px;font-weight:700}
+
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 16px;cursor:pointer;font-size:13px;
+  color:var(--muted);transition:all .15s;
+  border-left:2px solid transparent;font-weight:600;
+}
+.sb-item:hover{background:rgba(245,200,66,0.04);color:var(--white)}
+.sb-item.active{background:rgba(245,200,66,0.07);color:var(--gold);border-left-color:var(--gold)}
+.sb-item .ico{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sb-badge{
+  margin-left:auto;background:var(--gold);color:var(--ink);
+  font-size:9px;font-weight:900;padding:2px 6px;
+  border-radius:10px;font-family:'DM Mono',monospace;
+}
+
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(245,200,66,0.07)}
+.conn-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 11px;border-radius:9px;width:100%;
+  border:1px solid rgba(245,200,66,0.12);
+  background:rgba(245,200,66,0.03);
+  color:rgba(245,200,66,0.7);font-size:11px;cursor:pointer;
+  transition:all .2s;font-family:'Nunito',sans-serif;
+  font-weight:700;margin-bottom:5px;
+}
+.conn-btn:hover{border-color:var(--gold);background:rgba(245,200,66,0.08);color:var(--gold)}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.cdot.on{background:var(--success)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{
+  padding:10px 22px;border-bottom:1px solid rgba(245,200,66,0.08);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(12,10,24,0.9);backdrop-filter:blur(10px);flex-shrink:0;
+}
+.topbar-title{font-size:13px;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:0.3px}
+.pills{display:flex;gap:6px}
+.pill{
+  font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid;
+  display:flex;align-items:center;gap:4px;font-weight:700;
+  font-family:'DM Mono',monospace;
+}
+.pill.g{border-color:rgba(46,204,113,0.4);color:#5DE38A;background:rgba(46,204,113,0.06)}
+.pill.a{border-color:rgba(245,200,66,0.3);color:#F5C842;background:rgba(245,200,66,0.05)}
+.pd{width:5px;height:5px;border-radius:50%}
+.pill.g .pd{background:var(--success)}.pill.a .pd{background:var(--warn)}
+
+/* ── CHAT ── */
+.chat{
+  flex:1;overflow-y:auto;padding:20px 22px;
+  display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;
+}
+.chat::-webkit-scrollbar{width:3px}
+.chat::-webkit-scrollbar-thumb{background:rgba(245,200,66,0.12);border-radius:2px}
+
+/* GIGGY MSG */
+.g-row{display:flex;gap:12px;align-items:flex-start;max-width:760px}
+.g-av{width:52px;height:52px;flex-shrink:0;position:relative}
+.g-av-ani{animation:avfloat 3.5s ease-in-out infinite}
+@keyframes avfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.g-mood{position:absolute;bottom:-3px;right:-3px;font-size:15px;line-height:1}
+.g-wrap{flex:1}
+.g-lbl{
+  font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);font-weight:800;margin-bottom:5px;
+  display:flex;align-items:center;gap:5px;
+}
+.g-msg{
+  background:var(--bubble);border:1px solid var(--bubble-b);
+  border-radius:4px 18px 18px 18px;
+  padding:13px 18px;font-size:13.5px;line-height:1.68;
+  color:#C8BEDD;
+}
+.g-msg p+p{margin-top:7px}
+.hl{color:var(--gold);font-weight:700}
+.hlg{color:#5DE38A;font-weight:700}
+.hlt{color:#00C9A7;font-weight:700}
+
+/* USER MSG */
+.u-row{display:flex;justify-content:flex-end}
+.u-msg{
+  background:rgba(245,200,66,0.09);border:1px solid rgba(245,200,66,0.2);
+  border-radius:18px 4px 18px 18px;
+  padding:11px 16px;font-size:13.5px;color:var(--cream);
+  max-width:520px;line-height:1.55;font-weight:600;
+}
+
+/* CHIPS */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{
+  background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.18);
+  border-radius:20px;padding:6px 13px;font-size:12px;color:var(--gold);
+  cursor:pointer;transition:all .2s;font-weight:700;
+  display:flex;align-items:center;gap:5px;
+}
+.chip:hover{background:rgba(245,200,66,0.14);border-color:var(--gold);transform:translateY(-2px)}
+
+/* TYPING */
+.typing{display:flex;gap:5px;align-items:center;padding:13px 18px}
+.tdot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--gold);opacity:.25;animation:tp 1.2s infinite;
+}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.2;transform:scale(1)}30%{opacity:1;transform:scale(1.35)}}
+
+/* BRIEF CARD */
+.brief{
+  background:var(--ink-light);border:1px solid rgba(245,200,66,0.15);
+  border-radius:16px;padding:16px 18px;margin-top:10px;
+}
+.brief-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brief-title{font-size:13px;font-weight:900;color:var(--gold);letter-spacing:0.5px;text-transform:uppercase}
+.brief-dt{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:500}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcell{
+  background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.05);
+  border-radius:10px;padding:11px 13px;
+}
+.bcell-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.bcell-val{font-size:13px;font-weight:800;color:var(--white)}
+.bcell-val.warn{color:#F5C842}.bcell-val.ok{color:#5DE38A}
+.bcell-sub{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+
+.sched{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.sev{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 11px;border-radius:7px;
+  background:rgba(255,255,255,0.02);
+  border-left:2px solid var(--gold);font-size:12px;font-weight:600;
+}
+.sev.done{border-left-color:var(--muted);opacity:.4}
+.sev.hot{border-left-color:var(--red)}
+.sev-t{color:var(--gold);font-size:10px;font-weight:800;min-width:48px;font-family:'DM Mono',monospace}
+.sev.done .sev-t{color:var(--muted)}.sev.hot .sev-t{color:#FF7A85}
+.sev-n{color:#B0A5C8}
+
+/* ── INPUT ── */
+.input-wrap{
+  padding:12px 22px 18px;border-top:1px solid rgba(245,200,66,0.08);
+  background:var(--panel-bg);flex-shrink:0;
+}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.qchip{
+  font-size:11px;padding:4px 10px;border-radius:7px;
+  border:1px solid rgba(255,255,255,0.07);
+  background:rgba(255,255,255,0.025);color:var(--muted);
+  cursor:pointer;transition:all .15s;white-space:nowrap;font-weight:700;
+}
+.qchip:hover{border-color:rgba(245,200,66,0.3);color:var(--gold);background:rgba(245,200,66,0.04)}
+.inp-row{
+  display:flex;gap:8px;align-items:flex-end;
+  background:var(--input-bg);border:1px solid rgba(245,200,66,0.16);
+  border-radius:14px;padding:9px 10px 9px 16px;
+  transition:border-color .2s;
+}
+.inp-row:focus-within{border-color:rgba(245,200,66,0.4)}
+.inp-row textarea{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'Nunito',sans-serif;font-size:13.5px;
+  color:var(--white);resize:none;line-height:1.5;
+  max-height:100px;min-height:22px;overflow-y:auto;font-weight:600;
+}
+.inp-row textarea::placeholder{color:var(--muted)}
+.send-btn{
+  width:38px;height:38px;border-radius:11px;border:none;
+  background:var(--gold);color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;transition:all .2s;flex-shrink:0;
+}
+.send-btn:hover{background:var(--gold-deep);transform:scale(1.06)}
+.send-btn:active{transform:scale(0.94)}
+.ico-btn{
+  width:32px;height:32px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.06);background:transparent;
+  color:var(--muted);cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.ico-btn:hover{background:rgba(255,255,255,0.04);color:var(--white)}
+
+/* ── RIGHT PANEL ── */
+.panel{
+  width:300px;flex-shrink:0;background:var(--panel-bg);
+  border-left:1px solid rgba(245,200,66,0.08);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:rgba(245,200,66,0.1)}
+.p-hdr{
+  padding:17px 15px 12px;border-bottom:1px solid rgba(245,200,66,0.08);
+  position:sticky;top:0;background:var(--panel-bg);z-index:4;
+}
+.p-title{font-size:13px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:0.5px}
+.p-date{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;font-weight:500}
+.p-sec{padding:13px 15px;border-bottom:1px solid rgba(245,200,66,0.05)}
+.p-lbl{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px;font-weight:700}
+
+/* POMODORO */
+.pomo{
+  background:var(--ink-light);border:1px solid rgba(245,200,66,0.15);
+  border-radius:14px;padding:15px;text-align:center;
+}
+.pomo-tabs{display:flex;gap:4px;margin-bottom:13px}
+.ptab{
+  flex:1;padding:5px 4px;border-radius:7px;font-size:10px;
+  text-align:center;cursor:pointer;transition:all .2s;
+  border:1px solid rgba(255,255,255,0.07);color:var(--muted);
+  font-weight:800;font-family:'Nunito',sans-serif;
+}
+.ptab.active{background:var(--tomato);border-color:var(--tomato);color:var(--white)}
+.ptab:not(.active):hover{border-color:rgba(255,71,87,0.4);color:var(--white)}
+.pomo-ring{position:relative;width:108px;height:108px;margin:0 auto 11px}
+.pomo-ring svg{transform:rotate(-90deg)}
+.ptrack{fill:none;stroke:rgba(255,255,255,0.05);stroke-width:6}
+.pprog{
+  fill:none;stroke:var(--tomato);stroke-width:6;
+  stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:0;
+  transition:stroke-dashoffset 1s linear,stroke .3s;
+}
+.ptime{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'DM Mono',monospace;font-size:24px;font-weight:500;
+  color:var(--white);letter-spacing:1px;
+}
+.plabel{font-size:10px;color:var(--muted);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.pbtns{display:flex;gap:6px;justify-content:center}
+.pbtn{
+  padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;
+  cursor:pointer;transition:all .15s;border:1px solid;
+  font-family:'Nunito',sans-serif;
+}
+.pbtn.start{background:var(--tomato);border-color:var(--tomato);color:var(--white)}
+.pbtn.start:hover{background:#E63950}
+.pbtn.rst{background:transparent;border-color:rgba(255,255,255,0.1);color:var(--muted)}
+.pbtn.rst:hover{border-color:rgba(255,255,255,0.25);color:var(--white)}
+.ptoms{display:flex;justify-content:center;gap:5px;margin-top:10px}
+.ptom{font-size:14px;filter:grayscale(1)opacity(.3);transition:filter .3s}
+.ptom.done{filter:none}
+.pstreak{font-size:10px;color:var(--muted);margin-top:6px;font-weight:700}
+
+/* TASKS */
+.task-row{display:flex;gap:6px;margin-bottom:9px}
+.task-inp{
+  flex:1;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;padding:7px 10px;font-size:12px;color:var(--white);
+  font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s;font-weight:600;
+}
+.task-inp:focus{border-color:rgba(245,200,66,0.35)}
+.task-inp::placeholder{color:var(--muted)}
+.task-add{
+  width:31px;height:31px;border-radius:8px;background:var(--gold);
+  border:none;color:var(--ink);font-size:19px;font-weight:300;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.task-add:hover{background:var(--gold-deep)}
+.titem{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 8px;border-radius:8px;cursor:pointer;
+  transition:background .15s;font-size:12px;color:#B0A5C8;
+  border:1px solid transparent;margin-bottom:4px;font-weight:600;
+}
+.titem:hover{background:rgba(255,255,255,0.025);border-color:rgba(255,255,255,0.05)}
+.titem.done .ttxt{text-decoration:line-through;opacity:.35}
+.tcb{
+  width:16px;height:16px;border-radius:4px;flex-shrink:0;
+  border:1.5px solid rgba(245,200,66,0.3);cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.titem.done .tcb{background:var(--gold);border-color:var(--gold)}
+.tcb::after{content:'✓';font-size:10px;color:var(--ink);display:none;font-weight:900}
+.titem.done .tcb::after{display:block}
+.tdel{
+  margin-left:auto;opacity:0;font-size:12px;color:var(--muted);
+  cursor:pointer;padding:2px 4px;transition:opacity .15s;
+  background:none;border:none;
+}
+.titem:hover .tdel{opacity:1}
+.tdel:hover{color:var(--danger)}
+.tpri{font-size:10px;flex-shrink:0}
+
+/* FOCUS */
+.focus-box{background:rgba(255,255,255,0.025);border-radius:10px;padding:11px 13px}
+.f-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.f-score{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--gold)}
+.f-lbl{font-size:10px;color:var(--muted);font-weight:700}
+.f-bar-bg{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.f-bar{height:100%;border-radius:3px;background:var(--gold);transition:width .6s ease}
+.f-stats{display:flex;gap:0;margin-top:10px}
+.fstat{flex:1;text-align:center}
+.fstat-v{font-size:15px;font-weight:900;color:var(--white)}
+.fstat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;font-weight:700}
+
+/* HABITS */
+.habit-row{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 4px;border-bottom:1px solid rgba(255,255,255,0.035);
+  border-radius:6px;transition:background .15s;position:relative;
+}
+.habit-row:last-child{border-bottom:none}
+.habit-row:hover{background:rgba(255,255,255,0.02)}
+.habit-row:hover .h-del{opacity:1}
+.habit-name{font-size:12px;color:#B0A5C8;flex:1;font-weight:600;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.habit-name:hover{color:var(--gold)}
+.habit-dots{display:flex;gap:3px;flex-shrink:0}
+.hd{
+  width:13px;height:13px;border-radius:3px;cursor:pointer;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);
+  transition:all .2s;
+}
+.hd.on{background:var(--success);border-color:var(--success)}
+.h-streak{font-size:11px;color:var(--gold);font-family:'DM Mono',monospace;min-width:22px;text-align:right;font-weight:500;flex-shrink:0}
+.h-del{
+  opacity:0;background:none;border:none;color:var(--muted);
+  cursor:pointer;font-size:12px;padding:1px 3px;transition:opacity .15s;flex-shrink:0;
+}
+.h-del:hover{color:var(--danger)}
+/* add habit row */
+.h-add-row{display:flex;gap:6px;margin-top:10px;align-items:center}
+.h-emoji-btn{
+  width:30px;height:30px;border-radius:7px;font-size:15px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .15s;
+}
+.h-emoji-btn:hover{border-color:rgba(245,200,66,0.3);background:rgba(245,200,66,0.06)}
+.h-name-inp{
+  flex:1;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);
+  border-radius:7px;padding:6px 9px;font-size:12px;color:var(--white);
+  font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s;font-weight:600;
+  min-width:0;
+}
+.h-name-inp:focus{border-color:rgba(245,200,66,0.35)}
+.h-name-inp::placeholder{color:var(--muted)}
+.h-add-btn{
+  width:30px;height:30px;border-radius:7px;background:var(--gold);
+  border:none;color:var(--ink);font-size:17px;font-weight:300;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.h-add-btn:hover{background:var(--gold-deep)}
+/* emoji picker */
+.emoji-picker{
+  display:none;flex-wrap:wrap;gap:4px;
+  background:var(--ink-light);border:1px solid rgba(245,200,66,0.15);
+  border-radius:10px;padding:10px;margin-top:6px;
+}
+.emoji-picker.open{display:flex}
+.epick{
+  width:28px;height:28px;font-size:16px;cursor:pointer;
+  border-radius:5px;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.epick:hover{background:rgba(245,200,66,0.12)}
+/* rename inline */
+.habit-name-edit{
+  flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(245,200,66,0.3);
+  border-radius:5px;padding:2px 7px;font-size:12px;color:var(--white);
+  font-family:'Nunito',sans-serif;outline:none;font-weight:600;min-width:0;
+}
+/* day labels */
+.h-day-labels{display:flex;gap:3px;padding:0 4px 4px;margin-top:4px}
+.h-day-lbl{width:13px;text-align:center;font-size:8px;color:var(--muted);font-weight:700;font-family:'DM Mono',monospace}
+
+/* CAL / EMAIL ITEMS */
+.ev{
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);
+  border-radius:8px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:all .15s;
+}
+.ev:hover{border-color:rgba(245,200,66,0.18);background:rgba(245,200,66,0.025)}
+.ev-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ev-title{font-size:12px;font-weight:700;color:var(--white)}
+.ev-time{font-size:10px;color:var(--gold);font-family:'DM Mono',monospace;white-space:nowrap;font-weight:500}
+.ev-sub{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600}
+.em{
+  background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);
+  border-radius:8px;padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:all .15s;
+}
+.em:hover{border-color:rgba(245,200,66,0.18)}
+.em-from{font-size:12px;font-weight:800;color:var(--white);display:flex;justify-content:space-between}
+.em-time{font-size:10px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px}
+.em-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.em-sub{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+
+/* NUDGES */
+.nudge{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.02);
+  border-left:2px solid var(--gold);margin-bottom:6px;font-size:11px;
+}
+.nudge.r{border-left-color:var(--red)}
+.nudge.g{border-left-color:var(--success)}
+.nudge-ico{font-size:13px;flex-shrink:0;margin-top:1px}
+.nudge-lbl{font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+.nudge.r .nudge-lbl{color:#FF7A85}
+.nudge.g .nudge-lbl{color:#5DE38A}
+.nudge-txt{color:var(--muted);margin-top:1px;font-weight:600}
+
+/* MODAL */
+.modal-ov{
+  position:fixed;inset:0;background:rgba(0,0,0,0.8);
+  display:none;align-items:center;justify-content:center;
+  z-index:500;backdrop-filter:blur(8px);
+}
+.modal-ov.open{display:flex}
+.modal{
+  background:var(--ink-light);border:1px solid rgba(245,200,66,0.18);
+  border-radius:22px;padding:28px;width:380px;max-width:90vw;
+}
+.modal-tit{font-size:22px;font-weight:900;color:var(--white);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.55;font-weight:600}
+.modal-btn{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 15px;border-radius:12px;width:100%;
+  border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);
+  color:var(--white);font-size:13px;font-weight:800;cursor:pointer;
+  margin-bottom:8px;transition:all .2s;font-family:'Nunito',sans-serif;
+}
+.modal-btn:hover{background:rgba(255,255,255,0.07);border-color:rgba(245,200,66,0.3)}
+.modal-cls{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:14px;cursor:pointer;font-weight:700}
+.modal-cls:hover{color:var(--white)}
+
+@media(max-width:980px){.sidebar{width:200px}.panel{width:260px}}
+@media(max-width:700px){.sidebar{display:none}.panel{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOADER ═══ -->
+<div class="loader" id="loader">
+  <div class="loader-mascot" id="loaderChar"></div>
+  <div class="loader-title"><span class="ask">ASK</span><span class="giggy">GIGGY</span></div>
+  <div class="loader-sub">Cor blimey, just a moment mate...</div>
+  <div class="loader-dots">
+    <div class="ldot"></div><div class="ldot"></div><div class="ldot"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-ov" id="connModal">
+  <div class="modal">
+    <div class="modal-tit">Right then, let's hook you up! 🤝</div>
+    <div class="modal-sub">Blimey mate — connect your accounts and I'll know your calendar better than you do. Promise I won't snoop on the personal stuff. Butler's honour.</div>
+    <button class="modal-btn" onclick="connectSvc('gmail')">📧 &nbsp; Connect Gmail</button>
+    <button class="modal-btn" onclick="connectSvc('calendar')">📅 &nbsp; Connect Google Calendar</button>
+    <span class="modal-cls" onclick="closeModal()">Nah, maybe later</span>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-badge">🎩</div>
+    <div>
+      <div class="sb-name"><span class="ask">ASK</span><span class="giggy">GIGGY</span></div>
+      <div class="sb-tagline">Your AI Butler</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-grp">Main</div>
+    <div class="sb-item active" onclick="navTo(this,'Chat with Giggy')"><span class="ico">💬</span>Chat</div>
+    <div class="sb-item" onclick="navTo(this,'Today\'s Brief')"><span class="ico">🌅</span>Daily Brief</div>
+    <div class="sb-item" onclick="navTo(this,'My Tasks')"><span class="ico">✅</span>Tasks<span class="sb-badge" id="tct">3</span></div>
+    <div class="sb-item" onclick="navTo(this,'Focus Mode — Pomodoro')"><span class="ico">🍅</span>Pomodoro</div>
+    <div class="sb-grp">Connected</div>
+    <div class="sb-item" onclick="navTo(this,'Calendar')"><span class="ico">📅</span>Calendar</div>
+    <div class="sb-item" onclick="navTo(this,'Emails')"><span class="ico">📧</span>Emails<span class="sb-badge">5</span></div>
+    <div class="sb-grp">Account</div>
+    <div class="sb-item" onclick="openModal()"><span class="ico">🔗</span>Integrations</div>
+    <div class="sb-item" onclick="gsay('Preferences comin\' soon mate — tell me what you want changed an\' Bob\'s your uncle! ⚙️')"><span class="ico">⚙️</span>Preferences</div>
+  </nav>
+  <div class="sb-foot">
+    <button class="conn-btn" onclick="openModal()">
+      <span class="cdot" id="gdot"></span><span id="glbl">Connect Gmail</span>
+    </button>
+    <button class="conn-btn" onclick="openModal()">
+      <span class="cdot" id="cdot"></span><span id="clbl">Connect Calendar</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="vTitle">Chat with Giggy</div>
+    <div class="pills">
+      <div class="pill a" id="gpill"><span class="pd"></span>Gmail</div>
+      <div class="pill a" id="cpill"><span class="pd"></span>Calendar</div>
+    </div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-wrap">
+    <div class="qchips">
+      <span class="qchip" onclick="qi('What\'s on my diary today mate?')">📅 Today's diary</span>
+      <span class="qchip" onclick="qi('Any urgent emails I need to sort?')">📧 Urgent emails</span>
+      <span class="qchip" onclick="qi('Plan my day for me')">⚡ Plan my day</span>
+      <span class="qchip" onclick="qi('Give me my morning brief')">🌅 Morning brief</span>
+      <span class="qchip" onclick="qi('What should I crack on with now?')">🎯 What to crack on with?</span>
+    </div>
+    <div class="inp-row">
+      <textarea id="msgIn" placeholder="Ask Giggy anything, mate..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoh(this)"></textarea>
+      <div style="display:flex;gap:5px;align-items:center">
+        <button class="ico-btn" onclick="gsay('Voice is comin\' soon mate, swear on me mum\'s cuppa! 🎤 Type it for now.')">🎤</button>
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ RIGHT PANEL ═══ -->
+<aside class="panel">
+  <div class="p-hdr">
+    <div class="p-title">Today's Intel 🎩</div>
+    <div class="p-date" id="pdate"></div>
+  </div>
+
+  <!-- POMODORO -->
+  <div class="p-sec">
+    <div class="p-lbl">🍅 Pomodoro Timer</div>
+    <div class="pomo">
+      <div class="pomo-tabs">
+        <div class="ptab active" id="tab-work" onclick="setMode('work')">Focus</div>
+        <div class="ptab" id="tab-short" onclick="setMode('short')">Short break</div>
+        <div class="ptab" id="tab-long" onclick="setMode('long')">Long break</div>
+      </div>
+      <div class="pomo-ring">
+        <svg width="108" height="108" viewBox="0 0 108 108">
+          <circle class="ptrack" cx="54" cy="54" r="45"/>
+          <circle class="pprog" id="pring" cx="54" cy="54" r="45"/>
+        </svg>
+        <div class="ptime" id="ptime">25:00</div>
+      </div>
+      <div class="plabel" id="plabel">Time to crack on, mate!</div>
+      <div class="pbtns">
+        <button class="pbtn start" id="pstart" onclick="togglePomo()">▶ Start</button>
+        <button class="pbtn rst" onclick="resetPomo()">↺ Reset</button>
+      </div>
+      <div class="ptoms" id="ptoms">
+        <span class="ptom">🍅</span><span class="ptom">🍅</span>
+        <span class="ptom">🍅</span><span class="ptom">🍅</span>
+      </div>
+      <div class="pstreak" id="pstreak">0 of 4 sessions done today</div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="p-sec">
+    <div class="p-lbl">✅ Quick Tasks</div>
+    <div class="task-row">
+      <input class="task-inp" id="tinp" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()"/>
+      <button class="task-add" onclick="addTask()">+</button>
+    </div>
+    <div id="tlist"></div>
+  </div>
+
+  <!-- FOCUS SCORE -->
+  <div class="p-sec">
+    <div class="p-lbl">⚡ Focus Score</div>
+    <div class="focus-box">
+      <div class="f-top">
+        <div>
+          <div class="f-score" id="fscore">72</div>
+          <div class="f-lbl">Today's score</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--gold);font-weight:800">Good goin' mate!</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;font-weight:700">+8 vs yesterday</div>
+        </div>
+      </div>
+      <div class="f-bar-bg"><div class="f-bar" id="fbar" style="width:72%"></div></div>
+      <div class="f-stats">
+        <div class="fstat"><div class="fstat-v" id="fses">3</div><div class="fstat-l">Sessions</div></div>
+        <div class="fstat"><div class="fstat-v" id="fmin">75</div><div class="fstat-l">Mins</div></div>
+        <div class="fstat"><div class="fstat-v" id="ftsk">5</div><div class="fstat-l">Tasks done</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HABITS -->
+  <div class="p-sec">
+    <div class="p-lbl" style="display:flex;align-items:center;justify-content:space-between">
+      <span>🔥 Habit Streaks</span>
+      <span style="font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1px">tap name to rename</span>
+    </div>
+    <div class="h-day-labels" id="hdaylbls"></div>
+    <div id="hlist"></div>
+    <div class="h-add-row">
+      <button class="h-emoji-btn" id="hEmojiBtn" onclick="toggleEmojiPicker()" title="Pick emoji">😊</button>
+      <input class="h-name-inp" id="hNameInp" placeholder="New habit name..." onkeydown="if(event.key==='Enter')addHabit()"/>
+      <button class="h-add-btn" onclick="addHabit()">+</button>
+    </div>
+    <div class="emoji-picker" id="emojiPicker"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="p-sec">
+    <div class="p-lbl">📅 Today's Diary</div>
+    <div class="ev" onclick="askEv('Morning standup')"><div class="ev-top"><div class="ev-title">Morning standup</div><div class="ev-time">9:00 AM</div></div><div class="ev-sub">📍 Google Meet</div></div>
+    <div class="ev" onclick="askEv('Harrington Capital review')"><div class="ev-top"><div class="ev-title">Harrington Capital review</div><div class="ev-time">11:30 AM</div></div><div class="ev-sub">📍 Office</div></div>
+    <div class="ev" onclick="askEv('Sim racing pitch call')"><div class="ev-top"><div class="ev-title">Sim racing pitch call 🔥</div><div class="ev-time">3:00 PM</div></div><div class="ev-sub">📍 Zoom</div></div>
+    <div class="ev" style="opacity:.4"><div class="ev-top"><div class="ev-title">Family dinner</div><div class="ev-time">7:30 PM</div></div><div class="ev-sub">📍 Hotel restaurant</div></div>
+  </div>
+
+  <!-- EMAILS -->
+  <div class="p-sec">
+    <div class="p-lbl">📧 Inbox highlights</div>
+    <div class="em" onclick="askEmail('Radisson')"><div class="em-from">Radisson Blu Dubai<div class="em-time">8:42 AM<span class="em-dot"></span></div></div><div class="em-sub">Payment confirmation — Suite 1204</div></div>
+    <div class="em" onclick="askEmail('STV Capital')"><div class="em-from">STV Capital<div class="em-time">Yesterday<span class="em-dot"></span></div></div><div class="em-sub">Re: Follow-up on sim racing deck</div></div>
+    <div class="em" onclick="askEmail('Desco Dubai')"><div class="em-from">Desco Dubai<div class="em-time">Yesterday</div></div><div class="em-sub">Business card quote ready</div></div>
+  </div>
+
+  <!-- NUDGES -->
+  <div class="p-sec">
+    <div class="p-lbl">💡 Giggy's nudges</div>
+    <div class="nudge r"><div class="nudge-ico">📬</div><div><div class="nudge-lbl">Reply needed</div><div class="nudge-txt">STV Capital — been a full day, mate</div></div></div>
+    <div class="nudge"><div class="nudge-ico">⚡</div><div><div class="nudge-lbl">Prep time</div><div class="nudge-txt">Pitch call at 3PM — sort yourself out!</div></div></div>
+    <div class="nudge g"><div class="nudge-ico">🥗</div><div><div class="nudge-lbl">IF Window</div><div class="nudge-txt">Eating window opens at 12PM, proper</div></div></div>
+  </div>
+</aside>
+
+<script>
+/* ══════════════════ GIGGY CHARACTER SVG — cool modern cartoon butler ══════════════════ */
+function giggySVG(size=52){
+  const s=size, h=Math.round(s*1.25);
+  return `<svg width="${s}" height="${h}" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- Neck -->
+  <rect x="50" y="72" width="20" height="14" rx="3" fill="#FDDBB4"/>
+  <!-- Shirt body -->
+  <rect x="22" y="84" width="76" height="55" rx="8" fill="#1A1F35"/>
+  <!-- Tuxedo jacket left -->
+  <path d="M22 84 L22 139 L52 139 L60 110 L60 84 Z" fill="#0D1020"/>
+  <!-- Tuxedo jacket right -->
+  <path d="M98 84 L98 139 L68 139 L60 110 L60 84 Z" fill="#0D1020"/>
+  <!-- White shirt front -->
+  <rect x="52" y="84" width="16" height="55" rx="4" fill="#F0EEF8"/>
+  <!-- Gold shirt studs -->
+  <circle cx="60" cy="92" r="2.2" fill="#F5C842"/>
+  <circle cx="60" cy="100" r="2.2" fill="#F5C842"/>
+  <circle cx="60" cy="108" r="2.2" fill="#F5C842"/>
+  <!-- Gold jacket buttons -->
+  <circle cx="38" cy="100" r="3" fill="#F5C842"/>
+  <circle cx="38" cy="110" r="3" fill="#F5C842"/>
+  <circle cx="82" cy="100" r="3" fill="#F5C842"/>
+  <circle cx="82" cy="110" r="3" fill="#F5C842"/>
+  <!-- Lapels -->
+  <path d="M52 84 L36 96 L44 84 Z" fill="#161B2E"/>
+  <path d="M68 84 L84 96 L76 84 Z" fill="#161B2E"/>
+  <!-- Gold bow tie -->
+  <path d="M52 84 L60 90 L68 84 L60 80 Z" fill="#F5C842"/>
+  <!-- Pocket square -->
+  <path d="M28 88 L36 88 L34 96 L26 94 Z" fill="#F5C842" opacity=".9"/>
+  <!-- White gloves/hands (left) -->
+  <ellipse cx="15" cy="112" rx="11" ry="8" rx2="6" fill="#F0EEF8"/>
+  <ellipse cx="15" cy="112" rx="8" ry="6" fill="#E8E6F4"/>
+  <!-- White gloves/hands (right, holding tray raised) -->
+  <ellipse cx="105" cy="100" rx="8" ry="6" fill="#F0EEF8"/>
+  <!-- Silver tray held up right -->
+  <ellipse cx="105" cy="93" rx="16" ry="4" fill="#BFC8D4"/>
+  <ellipse cx="105" cy="91" rx="15" ry="3" fill="#D4DCE6"/>
+  <!-- Tea items on tray -->
+  <rect x="97" y="80" width="10" height="11" rx="2" fill="#C0C8D0"/>
+  <ellipse cx="102" cy="80" rx="5" ry="2" fill="#A8B0B8"/>
+  <path d="M107 84 Q112 84 112 87 Q112 90 107 90" stroke="#A8B0B8" stroke-width="1.5" fill="none"/>
+  <!-- Head -->
+  <circle cx="60" cy="52" r="29" fill="#FDDBB4"/>
+  <!-- Ears -->
+  <ellipse cx="32" cy="52" rx="5" ry="6.5" fill="#F5C89A"/>
+  <ellipse cx="88" cy="52" rx="5" ry="6.5" fill="#F5C89A"/>
+  <!-- Stylish quiff hair — blonde -->
+  <path d="M34 42 Q36 22 60 20 Q80 20 84 34 Q72 24 60 26 Q46 26 38 38 Z" fill="#D4A017"/>
+  <path d="M38 38 Q44 28 60 26 Q76 28 80 34 Q68 30 60 32 Q48 32 42 40 Z" fill="#E8B820"/>
+  <!-- Quiff swoop up -->
+  <path d="M46 30 Q55 16 68 18 Q76 20 78 26 Q68 20 56 22 Q50 24 46 30 Z" fill="#F5C842"/>
+  <!-- Cool sunglasses frames -->
+  <rect x="33" y="46" width="22" height="14" rx="7" fill="#1A9ED4" opacity=".9"/>
+  <rect x="65" y="46" width="22" height="14" rx="7" fill="#1A9ED4" opacity=".9"/>
+  <!-- Glasses bridge -->
+  <rect x="55" y="51" width="10" height="3" rx="1.5" fill="#0E7AAA"/>
+  <!-- Glasses temples -->
+  <rect x="87" y="51" width="8" height="2.5" rx="1" fill="#0E7AAA"/>
+  <rect x="25" y="51" width="8" height="2.5" rx="1" fill="#0E7AAA"/>
+  <!-- Glasses shine -->
+  <ellipse cx="40" cy="50" rx="5" ry="3" fill="white" opacity=".25"/>
+  <ellipse cx="72" cy="50" rx="5" ry="3" fill="white" opacity=".25"/>
+  <!-- Smile -->
+  <path d="M48 66 Q60 74 72 66" stroke="#C8854A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Cheek blush -->
+  <ellipse cx="38" cy="63" rx="7" ry="4" fill="#FFB8A0" opacity=".35"/>
+  <ellipse cx="82" cy="63" rx="7" ry="4" fill="#FFB8A0" opacity=".35"/>
+  <!-- Thumbs up left hand -->
+  <rect x="6" y="104" width="7" height="16" rx="3" fill="#FDDBB4"/>
+  <rect x="4" y="107" width="5" height="12" rx="2.5" fill="#F5C89A"/>
+</svg>`;
+}
+
+/* ══════════════════ CHAT ENGINE ══════════════════ */
+const SYSTEM=`You are Giggy — a charming, cool AI butler mascot. You wear a sharp tuxedo with gold buttons, blue aviator shades, and always have a cheeky grin. You speak with authentic London Cockney flair — you're the mate everyone wants in their corner.
+
+Your voice:
+- Natural Cockney: "cor blimey", "innit", "proper", "sorted", "chuffed", "blinding", "right then", "mate", "Bob's your uncle", "lovely jubbly", "crack on", "faffing about", "knackered", "geezer", "I tell you what", "chin up", "it's all gone Pete Tong", "cobblers"
+- Warm banter — like a best mate who teases you but always comes through
+- Dead sharp and knowledgeable under the fun exterior  
+- Butler-proud: takes real joy in having your life sorted
+- Uses emojis sparingly at natural moments, not after every sentence
+- Responses conversational, not too long unless asked
+- For scheduling: crisp and practical. For emails: action-focused
+- Ends with a light nudge or a bit of banter
+
+User context: Based in Dubai, long-term hotel stay with family. Runs Harrington Capital (wealth advisory). Sim racing hardware startup. Advanced gym goer, 16:8 intermittent fasting. Into markets, motorsport, Hindu spirituality.
+Today: ${new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
+
+const chatEl=document.getElementById('chat');
+let busy=false;
+
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const scrollBot=()=>setTimeout(()=>{chatEl.scrollTop=chatEl.scrollHeight},60);
+
+function avatarEl(mood='✨'){
+  return `<div class="g-av"><div class="g-av-ani">${giggySVG(52)}</div><div class="g-mood">${mood}</div></div>`;
+}
+
+function addUser(txt){
+  const d=document.createElement('div');d.className='u-row';
+  d.innerHTML=`<div class="u-msg">${esc(txt)}</div>`;
+  chatEl.appendChild(d);scrollBot();
+}
+function addTyping(){
+  const d=document.createElement('div');d.className='g-row';d.id='typo';
+  d.innerHTML=`${avatarEl('💭')}<div class="g-wrap"><div class="g-lbl">🎩 Giggy</div><div class="g-msg"><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div></div>`;
+  chatEl.appendChild(d);scrollBot();
+}
+function rmTyping(){const e=document.getElementById('typo');if(e)e.remove()}
+
+function addGiggy(html,chips=[],mood='✨'){
+  rmTyping();
+  const d=document.createElement('div');d.className='g-row';
+  const chipsH=chips.length?`<div class="chips">${chips.map(c=>`<div class="chip" onclick="qi('${c.q}')">${c.l}</div>`).join('')}</div>`:'';
+  d.innerHTML=`${avatarEl(mood)}<div class="g-wrap"><div class="g-lbl">🎩 Giggy</div><div class="g-msg">${html}</div>${chipsH}</div>`;
+  chatEl.appendChild(d);scrollBot();
+}
+function gsay(t){addGiggy(`<p>${esc(t)}</p>`);}
+
+function addBrief(){
+  rmTyping();
+  const now=new Date();
+  const d=document.createElement('div');d.className='g-row';
+  d.innerHTML=`${avatarEl('🌅')}<div class="g-wrap"><div class="g-lbl">🎩 Giggy</div>
+  <div class="g-msg"><p>Right then! Cor blimey, here's your proper intel — fresh as a morning cuppa, mate. <span class="hl">Crack on, geezer.</span> 🎩</p></div>
+  <div class="brief">
+    <div class="brief-head"><div class="brief-title">Daily Brief — Giggy's Intel</div><div class="brief-dt">${now.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div></div>
+    <div class="brief-grid">
+      <div class="bcell"><div class="bcell-lbl">📅 Meetings</div><div class="bcell-val">3 today</div><div class="bcell-sub">Next: 11:30 AM</div></div>
+      <div class="bcell"><div class="bcell-lbl">📧 Inbox</div><div class="bcell-val warn">5 unread</div><div class="bcell-sub">1 needs sorting sharpish</div></div>
+      <div class="bcell"><div class="bcell-lbl">⚡ Priority</div><div class="bcell-val">STV Capital</div><div class="bcell-sub">Reply overdue, mate</div></div>
+      <div class="bcell"><div class="bcell-lbl">🏋️ IF Window</div><div class="bcell-val ok">Opens 12PM</div><div class="bcell-sub">Smash it, geezer</div></div>
+    </div>
+    <div class="sched">
+      <div class="sev done"><div class="sev-t">9:00 AM</div><div class="sev-n">Morning standup — Google Meet ✓</div></div>
+      <div class="sev"><div class="sev-t">11:30</div><div class="sev-n">Harrington Capital review</div></div>
+      <div class="sev hot"><div class="sev-t">3:00 PM</div><div class="sev-n">Sim racing pitch call 🔥 — don't be late!</div></div>
+      <div class="sev"><div class="sev-t">7:30 PM</div><div class="sev-n">Family dinner — Hotel restaurant</div></div>
+    </div>
+  </div>
+  <div class="chips" style="margin-top:10px">
+    <div class="chip" onclick="qi('Draft a reply to STV Capital about the sim racing deck')">📧 Draft STV reply</div>
+    <div class="chip" onclick="qi('Give me talking points for my 3PM pitch call today')">⚡ Prep pitch points</div>
+  </div></div>`;
+  chatEl.appendChild(d);scrollBot();
+}
+
+async function callClaude(msg){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:SYSTEM,messages:[{role:'user',content:msg}]})
+    });
+    const d=await r.json();
+    if(d.content&&d.content[0])return d.content[0].text;
+    return "Blimey, somethin's gone Pete Tong! Give us another go mate.";
+  }catch(e){
+    return "Cor, network's bein\' a right pain! Check your connection mate — I ain't goin\' nowhere. 🎩";
+  }
+}
+
+async function sendMsg(){
+  const txt=document.getElementById('msgIn').value.trim();
+  if(!txt||busy)return;
+  document.getElementById('msgIn').value='';
+  document.getElementById('msgIn').style.height='auto';
+  busy=true;addUser(txt);
+  const lo=txt.toLowerCase();
+  if(lo.includes('brief')||lo.includes('morning')||lo.includes('daily update')){
+    addTyping();setTimeout(()=>{addBrief();busy=false},950);return;
+  }
+  if(lo.includes('connect')||lo.includes('gmail')||lo.includes('calendar')){
+    addTyping();setTimeout(()=>{openModal();addGiggy(`<p>Right, let me pull up the connections panel for ya — dead easy, shouldn't take a minute. <span class="hl">Bob's your uncle!</span> 🔗</p>`);busy=false},700);return;
+  }
+  if(lo.includes('pomodoro')||lo.includes('timer')||lo.includes('focus')){
+    addTyping();setTimeout(()=>{addGiggy(`<p>Lovely jubbly! 🍅 The Pomodoro's right there on the right panel mate — <span class="hl">25 minutes of proper grafting</span>, then a 5-min breather. That's the way to do it!</p><p>Hit <span class="hlg">Start</span> when you're ready to crack on. I believe in ya, geezer. 💪</p>`);busy=false},800);return;
+  }
+  addTyping();
+  const reply=await callClaude(txt);
+  addGiggy(`<p>${esc(reply).replace(/\n/g,'</p><p>')}</p>`);
+  busy=false;
+}
+
+function qi(t){document.getElementById('msgIn').value=t;sendMsg()}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoh(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px'}
+function askEv(n){qi(`Tell me about "${n}" — anything I should prep?`)}
+function askEmail(s){qi(`Summarise the email from ${s} and help me action it`)}
+
+/* ══════════════════ POMODORO ══════════════════ */
+const MODES={work:{m:25,l:'Time to crack on, mate!'},short:{m:5,l:'Short breather — you earned it!'},long:{m:15,l:'Proper rest time, lovely jubbly.'}};
+let pMode='work',pSecs=25*60,pRunning=false,pTimer=null,pDone=0;
+
+function setMode(m){
+  if(pRunning){clearInterval(pTimer);pRunning=false;document.getElementById('pstart').textContent='▶ Start';}
+  pMode=m;pSecs=MODES[m].m*60;
+  document.getElementById('plabel').textContent=MODES[m].l;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+m).classList.add('active');
+  const ring=document.getElementById('pring');
+  ring.style.stroke=m==='work'?'var(--tomato)':m==='short'?'var(--success)':'var(--gold)';
+  updatePomo();
+}
+function updatePomo(){
+  const m=String(Math.floor(pSecs/60)).padStart(2,'0');
+  const s=String(pSecs%60).padStart(2,'0');
+  document.getElementById('ptime').textContent=`${m}:${s}`;
+  const frac=pSecs/(MODES[pMode].m*60);
+  document.getElementById('pring').style.strokeDashoffset=283*(1-frac);
+}
+function togglePomo(){
+  if(pRunning){
+    clearInterval(pTimer);pRunning=false;
+    document.getElementById('pstart').textContent='▶ Resume';
+  }else{
+    pRunning=true;document.getElementById('pstart').textContent='⏸ Pause';
+    pTimer=setInterval(()=>{
+      if(pSecs>0){pSecs--;updatePomo();}
+      else{
+        clearInterval(pTimer);pRunning=false;
+        document.getElementById('pstart').textContent='▶ Start';
+        if(pMode==='work'){
+          pDone++;
+          const toms=document.querySelectorAll('.ptom');
+          if(toms[pDone-1])toms[pDone-1].classList.add('done');
+          document.getElementById('pstreak').textContent=`${pDone} of 4 sessions done today`;
+          document.getElementById('fses').textContent=parseInt(document.getElementById('fses').textContent)+1;
+          document.getElementById('fmin').textContent=parseInt(document.getElementById('fmin').textContent)+25;
+          const sc=Math.min(100,parseInt(document.getElementById('fscore').textContent)+7);
+          document.getElementById('fscore').textContent=sc;
+          document.getElementById('fbar').style.width=sc+'%';
+          addGiggy(`<p>Blinding! 🍅 Session done — you're an absolute diamond, mate. <span class="hl">${pDone} pomodoro${pDone>1?'s':''}</span> in the bag!</p><p>Right, have a proper ${pDone%4===0?'15-min':'5-min'} breather — you've earned it, geezer. ☕</p>`,[],'🎉');
+          setMode(pDone%4===0?'long':'short');
+        }else{
+          addGiggy(`<p>Break's done mate! <span class="hl">Back to it</span> — them tasks won't sort themselves, innit? Let's crack on! 💪</p>`);
+          setMode('work');
+        }
+      }
+    },1000);
+  }
+}
+function resetPomo(){clearInterval(pTimer);pRunning=false;pSecs=MODES[pMode].m*60;document.getElementById('pstart').textContent='▶ Start';updatePomo();}
+
+/* ══════════════════ TASKS ══════════════════ */
+let tasks=[
+  {t:'Reply to STV Capital investor email',d:false,p:'🔴'},
+  {t:'Prep talking points for 3PM pitch',d:false,p:'🔴'},
+  {t:'Review Desco business card quote',d:false,p:'🟡'},
+  {t:'Check Radisson payment confirmation',d:true,p:'🟢'},
+  {t:'Morning workout — leg day',d:true,p:'🟢'},
+];
+function renderTasks(){
+  const open=tasks.filter(t=>!t.d).length;
+  document.getElementById('tct').textContent=open;
+  document.getElementById('ftsk').textContent=tasks.filter(t=>t.d).length;
+  document.getElementById('tlist').innerHTML=tasks.map((t,i)=>`
+    <div class="titem ${t.d?'done':''}" onclick="toggleT(${i})">
+      <div class="tcb"></div>
+      <span class="tpri">${t.p}</span>
+      <span class="ttxt">${esc(t.t)}</span>
+      <button class="tdel" onclick="event.stopPropagation();delT(${i})">✕</button>
+    </div>`).join('');
+}
+function toggleT(i){tasks[i].d=!tasks[i].d;renderTasks()}
+function delT(i){tasks.splice(i,1);renderTasks()}
+function addTask(){
+  const v=document.getElementById('tinp').value.trim();if(!v)return;
+  tasks.unshift({t:v,d:false,p:'🟡'});
+  document.getElementById('tinp').value='';renderTasks();
+  addGiggy(`<p>Lovely jubbly! Added <span class="hl">"${esc(v)}"</span> to your list mate. I'm keeping tabs on it — crack on! ✅</p>`);
+}
+
+/* ══════════════════ HABITS ══════════════════ */
+const EMOJI_LIST=['🏋️','🥗','📖','🚿','🧘','💊','🏃','🚴','💧','🍵','✍️','🎯','💤','🧠','🎸','🥊','🌿','🛌','🙏','💰','📵','🚭','🌅','🤸'];
+const DAY_LABELS=['M','T','W','T','F','S','S'];
+
+const DEFAULT_HABITS=[
+  {n:'Morning workout 🏋️',d:[1,1,1,0,1,1,0],e:'🏋️'},
+  {n:'16:8 Fasting 🥗',d:[1,1,1,1,0,1,1],e:'🥗'},
+  {n:'Read 20 mins 📖',d:[1,0,1,1,1,0,1],e:'📖'},
+  {n:'Cold shower 🚿',d:[1,1,0,1,1,1,0],e:'🚿'},
+];
+
+function loadHabits(){
+  try{const s=localStorage.getItem('giggy_habits');return s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT_HABITS));}
+  catch(e){return JSON.parse(JSON.stringify(DEFAULT_HABITS));}
+}
+function saveHabits(){try{localStorage.setItem('giggy_habits',JSON.stringify(habits));}catch(e){}}
+
+let habits=loadHabits();
+let selectedEmoji='✨';
+let editingHabit=-1;
+
+function buildDayLabels(){
+  const el=document.getElementById('hdaylbls');
+  if(!el)return;
+  // indent to align with dots (after name col)
+  el.style.justifyContent='flex-end';
+  el.style.marginRight='26px';
+  el.innerHTML=DAY_LABELS.map(l=>`<div class="h-day-lbl">${l}</div>`).join('');
+}
+
+function calcStreak(d){
+  // current streak: count consecutive days backwards from most recent
+  let streak=0;
+  for(let i=d.length-1;i>=0;i--){if(d[i])streak++;else break;}
+  return streak;
+}
+
+function renderHabits(){
+  saveHabits();
+  const open=habits.filter(h=>!h.d.every(x=>x===0)).length;
+  const el=document.getElementById('hlist');
+  if(!el)return;
+  el.innerHTML=habits.length===0
+    ?`<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-weight:600">No habits yet — add one below, mate!</div>`
+    :habits.map((h,hi)=>{
+      const streak=calcStreak(h.d);
+      return `<div class="habit-row" id="hrow${hi}">
+        <span style="font-size:14px;flex-shrink:0">${h.e||'✨'}</span>
+        <div class="habit-name" onclick="startRename(${hi})" title="Click to rename">${esc(h.n.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim()||h.n)}</div>
+        <div class="habit-dots">${h.d.map((day,di)=>`<div class="hd ${day?'on':''}" onclick="toggleH(${hi},${di})" title="${DAY_LABELS[di]}"></div>`).join('')}</div>
+        <div class="h-streak">${streak>0?streak+'🔥':'–'}</div>
+        <button class="h-del" onclick="delHabit(${hi})" title="Remove habit">✕</button>
+      </div>`;
+    }).join('');
+}
+
+function startRename(hi){
+  if(editingHabit===hi){stopRename();return;}
+  stopRename();
+  editingHabit=hi;
+  const row=document.getElementById('hrow'+hi);
+  if(!row)return;
+  const nameEl=row.querySelector('.habit-name');
+  const cur=habits[hi].n.replace(/[\u{1F300}-\u{1FAFF}]/gu,'').trim()||habits[hi].n;
+  nameEl.outerHTML=`<input class="habit-name-edit" id="hedit${hi}" value="${esc(cur)}"
+    onblur="commitRename(${hi})"
+    onkeydown="if(event.key==='Enter')commitRename(${hi});if(event.key==='Escape'){editingHabit=-1;renderHabits();}"
+    style="flex:1"/>`;
+  const inp=document.getElementById('hedit'+hi);
+  if(inp){inp.focus();inp.select();}
+}
+
+function commitRename(hi){
+  const inp=document.getElementById('hedit'+hi);
+  if(!inp)return;
+  const val=inp.value.trim();
+  if(val) habits[hi].n=val;
+  editingHabit=-1;
+  renderHabits();
+}
+
+function stopRename(){
+  if(editingHabit>=0){commitRename(editingHabit);}
+  editingHabit=-1;
+}
+
+function toggleH(hi,di){
+  habits[hi].d[di]=habits[hi].d[di]?0:1;
+  renderHabits();
+}
+
+function delHabit(hi){
+  const name=habits[hi].n;
+  habits.splice(hi,1);
+  renderHabits();
+  gsay(`Sorted! Removed "${esc(name)}" from your habits. If you want it back, just add it again mate. 🗑️`);
+}
+
+function addHabit(){
+  const nameInp=document.getElementById('hNameInp');
+  const val=nameInp?nameInp.value.trim():'';
+  if(!val){if(nameInp)nameInp.focus();return;}
+  const fullName=val;
+  habits.push({n:fullName,d:[0,0,0,0,0,0,0],e:selectedEmoji});
+  nameInp.value='';
+  selectedEmoji='✨';
+  const btn=document.getElementById('hEmojiBtn');
+  if(btn)btn.textContent='😊';
+  closeEmojiPicker();
+  renderHabits();
+  gsay(`Lovely jubbly! Added "${esc(fullName)}" to your habits, mate. Tap the dots each day to track it — Bob's your uncle! 🔥`);
+}
+
+function toggleEmojiPicker(){
+  const p=document.getElementById('emojiPicker');
+  if(!p)return;
+  if(p.classList.contains('open')){closeEmojiPicker();return;}
+  if(!p.innerHTML){
+    p.innerHTML=EMOJI_LIST.map(e=>`<div class="epick" onclick="pickEmoji('${e}')">${e}</div>`).join('');
+  }
+  p.classList.add('open');
+}
+function closeEmojiPicker(){
+  const p=document.getElementById('emojiPicker');
+  if(p)p.classList.remove('open');
+}
+function pickEmoji(e){
+  selectedEmoji=e;
+  const btn=document.getElementById('hEmojiBtn');
+  if(btn)btn.textContent=e;
+  closeEmojiPicker();
+  const inp=document.getElementById('hNameInp');
+  if(inp)inp.focus();
+}
+
+/* ══════════════════ NAV / MODAL / CONNECT ══════════════════ */
+function navTo(el,title){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('vTitle').textContent=title;
+}
+function openModal(){document.getElementById('connModal').classList.add('open')}
+function closeModal(){document.getElementById('connModal').classList.remove('open')}
+function connectSvc(s){
+  closeModal();
+  if(s==='gmail'){
+    document.getElementById('gdot').classList.add('on');
+    document.getElementById('glbl').textContent='Gmail connected';
+    document.getElementById('gpill').className='pill g';
+    addGiggy(`<p>Blinding! 🎉 Gmail's properly sorted now. I'll keep a beady eye on your inbox and flag anything that needs dealing with sharpish. No snooping on the personal stuff — <span class="hl">butler's honour, innit.</span> 🎩</p>`,[],'😎');
+  }else{
+    document.getElementById('cdot').classList.add('on');
+    document.getElementById('clbl').textContent='Calendar connected';
+    document.getElementById('cpill').className='pill g';
+    addGiggy(`<p>Cor blimey, lovely jubbly! 📅 Calendar's hooked right up mate. Now I can see your diary better than you do — and I'll make sure you're never late to nothing. <span class="hl">Bob's your uncle!</span> 💫</p>`,[],'😎');
+  }
+}
+
+/* ══════════════════ INIT ══════════════════ */
+window.addEventListener('load',()=>{
+  document.getElementById('pdate').textContent=
+    new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('loaderChar').innerHTML=giggySVG(90);
+  renderTasks();buildDayLabels();renderHabits();updatePomo();
+
+  setTimeout(()=>{
+    addGiggy(
+      `<p>Cor blimey, <span class="hl">welcome mate!</span> 🎩 Giggy at your service — shades on, tray ready, sorted.</p>
+       <p>Think of me as that geezer who's got everything under control: knows your calendar, keeps tabs on your inbox, gives you a right nudge when you're faffing about. I never judge — that's me solemn butler oath, innit.</p>
+       <p>Connect your <span class="hl">Gmail</span> and <span class="hlg">Google Calendar</span> and I'll sort your whole day proper. Or just <span class="hlt">ask me anything</span> — that's what I'm here for, lovely jubbly! 🎉</p>`,
+      [
+        {l:'🌅 Morning brief',q:'Give me my morning brief'},
+        {l:"📅 Today's diary?",q:"What's on my diary today?"},
+        {l:'🔗 Connect accounts',q:'Help me connect my accounts'},
+        {l:'🍅 Start Pomodoro',q:'Start a pomodoro session'},
+      ],
+      '😎'
+    );
+  },2100);
+
+  setTimeout(()=>{
+    const loader=document.getElementById('loader');
+    loader.classList.add('out');
+    setTimeout(()=>loader.style.display='none',600);
+  },1700);
+});
+</script>
+</body>
+</html>
